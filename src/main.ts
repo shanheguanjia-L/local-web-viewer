@@ -1,5 +1,5 @@
 import { ui, setLanguage } from "./i18n";
-import { Plugin, TFile, Platform, FileSystemAdapter, Notice, getLanguage, moment } from "obsidian";
+import { Plugin, TFile, Platform, FileSystemAdapter, Notice, moment } from "obsidian";
 import { WebFileView, VIEW_TYPE_WEB_FILE, openInDefaultApp, handleForeignOpen, guardWindowMessages, allWebViews, setOwnCopyHook, setFrameLoadHook, notify } from "./WebFileView";
 import { NativeGuard } from "./nativeguard";
 import { OpenGuard } from "./openguard";
@@ -16,7 +16,7 @@ export default class LocalWebViewerPlugin extends Plugin {
   nativeGuard: NativeGuard | null = null;
 
   async onload(): Promise<void> {
-    setLanguage(typeof getLanguage === "function" ? getLanguage() : window.document.documentElement.lang || moment.locale());
+    setLanguage(window.document.documentElement.lang || moment.locale());
     const desktop = Platform.isDesktopApp && !Platform.isMobile && typeof FileSystemAdapter === "function"
       && this.app.vault.adapter instanceof FileSystemAdapter && typeof window.require === "function";
     if (desktop) await this.initDesktop();

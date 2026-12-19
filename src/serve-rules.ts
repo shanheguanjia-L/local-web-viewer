@@ -266,7 +266,7 @@ export function wrapperHtml(innerUrl: string): string {
     .replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#fff}iframe{border:0;width:100%;height:100%;display:block}</style></head><body>` +
     `<iframe id="f" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer" allow="clipboard-write"></iframe>` +
-    `<script>(function(){var f=document.getElementById('f');f.src=${js};` +
+    `<script>(function(){var f=document.getElementById('f');parent.postMessage({lwv:'ready'},'*');f.src=${js};` +
         // 外框先限流：每秒最多轉 20 則（報表洗訊息只會拖慢它自己的程序，不會拖到 Obsidian）
     // 外框先過濾（報表洗訊息只會拖慢它自己的程序，不會拖到 Obsidian）：每秒最多 20 則；
     // 開網址／開筆記／換頁／下載：使用者剛點過報表才轉；網址最長 8000 字、下載最大 200MB、提示最長 300 字

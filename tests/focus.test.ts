@@ -200,9 +200,24 @@ it("外框實際轉送複製、連結、筆記、換頁與下載，5 秒到期�
   expect(forward()[0]).toEqual(copy);
 });
 
+it("只有目前外框能取消預覽逾時計時器，回報就緒不授予焦點", async () => {
+  const x = fixture();
+  const expire = vi.fn();
+  x.v.startupTimer = window.setTimeout(expire, 5000);
+  x.reply({ lwv: "ready" }, fixture().frame.contentWindow);
+  expect(x.v.startupTimer).not.toBeNull();
+  const f = await inputFrames(x.v);
+  expect(f.forwarded).toEqual([{ lwv: "ready" }]);
+  expect(x.v.startupTimer).toBeNull();
+  vi.advanceTimersByTime(5001);
+  expect(expire).not.toHaveBeenCalled();
+  expect(x.approved()).toBe(false);
+});
+
 it("錯誤來源、錯誤 proof、非可信事件與一般打字均不能更新外框效力", async () => {
   const x = fixture();
   const f = await inputFrames(x.v);
+  expect(f.forwarded.shift()).toEqual({ lwv: "ready" });
   f.fire("keyup", "Enter");
   f.queue[0].source = {};
   f.send({ proof: "錯誤", kind: "act" });

@@ -99,7 +99,8 @@ export async function portablePage(page: string, html: string, read: Reader, scr
       const sheet = el.getAttribute("rel")?.toLowerCase() === "stylesheet";
       const resource = sheet && href ? await load(page, href, "css") : null;
       if (resource) {
-        const style = doc.createElement("style");
+        // 行動預覽會繼承宿主對 data: 樣式表的限制。只在離線 HTML 文件中內嵌網頁自己的樣式。
+        const style = doc.createElementNS("http://www.w3.org/1999/xhtml", "style");
         if (el.hasAttribute("media")) style.setAttribute("media", el.getAttribute("media")!);
         style.textContent = (await embedCss(resource.value, resource.path, load)).replace(/<\/style/gi, "<\\/style");
         el.replaceWith(style);
@@ -121,10 +122,10 @@ export async function portablePage(page: string, html: string, read: Reader, scr
     if (inline && /url\(/i.test(inline)) el.setAttribute("style", await embedCss(inline, page, load));
   }
   // 文件保持離線，完成後才序列化到隔離框，從不插入主視窗。
-  const csp = doc.createElement("meta");
+  const csp = doc.adoptNode(createEl("meta"));
   csp.httpEquiv = "Content-Security-Policy";
   csp.content = policy(scripts);
-  const viewport = doc.createElement("meta");
+  const viewport = doc.adoptNode(createEl("meta"));
   viewport.name = "viewport";
   viewport.content = "width=device-width, initial-scale=1";
   doc.head.prepend(csp, viewport);

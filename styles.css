@@ -1,10 +1,12 @@
-.lwv-container {
-  padding: 0 !important;
+.workspace-leaf-content[data-type="local-web-viewer"] .lwv-container {
+  padding: 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
-.lwv-frame {
+.lwv-frame,
+.lwv-frame-host::part(preview) {
+  display: block;
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;

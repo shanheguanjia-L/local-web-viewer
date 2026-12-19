@@ -21,6 +21,8 @@ Preview an HTML report, interactive lesson or saved web page in an Obsidian tab.
 | Desktop | Interactive preview with local assets, external link confirmation and desktop settings. |
 | Phone or tablet | Lightweight preview with local CSS and images. JavaScript starts paused. Tap **Run once** for a trusted file, or **Stop scripts** to go back to reading. Reloading resets permission. |
 
+If the desktop preview cannot start within five seconds, files up to 8 MiB open in lightweight preview with scripts paused. Larger files keep loading with a message. Select **Refresh** to retry desktop preview.
+
 Lightweight preview reads UTF-8 pages and supported relative files in the same folder or its subfolders through Obsidian. It can embed images, CSS, common CSS image and font URLs, and simple local scripts. It displays XHTML as HTML. It skips nested frames, file pickers and external resources. Downloads, persistent page storage, the desktop link bridge, module imports, CSS imports and dynamic requests for extra files are unavailable. Some pages need desktop mode. The preview limits pages to 8 MiB, referenced files to 128 reads and 16 MiB combined, and the rendered document to 60,000 elements and 33,554,432 UTF-16 code units.
 
 ## Using the viewer

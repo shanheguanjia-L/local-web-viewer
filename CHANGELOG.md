@@ -1,4 +1,8 @@
-# Local Web Viewer 1.12.0
+# Local Web Viewer 1.12.1
+
+This update removes the dependency on a newer language API. It also improves compatibility with desktop windows, mobile builds and theme styles.
+
+If the desktop preview cannot start within five seconds, files up to 8 MiB open in lightweight preview with scripts paused. Select **Refresh** to retry.
 
 Open HTML, HTM and XHTML files in an Obsidian tab. Keep local styles, images and scripts alongside the page and see changes on save. The [sample trail chart](./examples/Trail.html) includes a unit switch and uses [a local stylesheet](./examples/trail.css).
 
@@ -7,6 +11,10 @@ Open HTML, HTM and XHTML files in an Obsidian tab. Keep local styles, images and
 - Requires Obsidian 1.5.12 or later. Desktop supports additional features. Mobile checks used emulation. Open trusted files only. Read [Privacy and permissions](./README.md#privacy-and-permissions) before installing.
 
 ## 繁體中文
+
+此版本移除新版語言函式的相依性，並調整多視窗、行動版建置和佈景主題的相容性。
+
+桌面預覽若在 5 秒內未啟動，8 MiB 以內的檔案會改用輕量預覽，網頁程式先暫停。按「重新整理」可重試。
 
 在 Obsidian 分頁裡預覽 HTML、HTM 和 XHTML。把樣式、圖片和程式檔放在網頁旁邊，存檔後就能看到更新。[步道圖表範例](./examples/Trail.html) 可切換高度單位，請一併下載[樣式檔](./examples/trail.css)。
 

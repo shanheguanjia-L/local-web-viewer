@@ -158,6 +158,12 @@ describe("瀏覽器規則（CSP）", () => {
 });
 
 describe("wrapperHtml", () => {
+  it("外框在讀取內頁之前回報就緒，避免大檔案觸發輕量預覽", () => {
+    const html = wrapperHtml("http://t.localhost:1/slow.html");
+    const ready = html.indexOf("parent.postMessage({lwv:'ready'},'*')");
+    expect(ready).toBeGreaterThan(0);
+    expect(html.indexOf("f.src=")).toBeGreaterThan(ready);
+  });
   it("把內頁網址安全地放進外框（不能被網址內容跳脫出 script）", () => {
     const h = wrapperHtml("http://t.localhost:1/a.html?x=</script><script>alert(1)</script>");
     expect(h).not.toContain("</script><script>alert(1)");

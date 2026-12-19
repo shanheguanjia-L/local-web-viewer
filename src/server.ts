@@ -8,8 +8,10 @@ import { ui } from "./i18n";
 //   （實測：報表不停載入「不是圖片的圖片」，瀏覽器每個請求都開新連線又馬上丟掉，5 秒內用光整台 Mac 的連線埠，
 //   其他程式也連不上網路；放慢回應後，瀏覽器同時最多只開 6 條連線，新連線的速度就被壓住）
 // - 每個 HTML 都由「外框頁」載入，並附瀏覽器規則（CSP）：報表框只能留在本機、表單只能送回本機、預設不准連外
-import type { Socket } from "net";
-import type { IncomingMessage, ServerResponse, Server } from "http";
+type Socket = import("net").Socket;
+type IncomingMessage = import("http").IncomingMessage;
+type ServerResponse = import("http").ServerResponse;
+type Server = import("http").Server;
 import {
   resolveServedPath, contentTypeFor, snippetParts, scanCharset, pageSnippet, HEAD_PREFIX, RTC_OFF,
   WRAP_PREFIX, originFor, tokenFromHost, cspForPage, cspForWrapper, wrapperHtml,

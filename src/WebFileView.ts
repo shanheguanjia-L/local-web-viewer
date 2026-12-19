@@ -178,6 +178,8 @@ function isTypingTarget(el: HTMLElement): boolean {
 
 export class WebFileView extends FileView {
   private frameEl: HTMLIFrameElement | null = null;
+  private startupTimer: number | null = null;
+  private waitingHint: HTMLElement | null = null;
   private hostEl: HTMLElement | null = null; // 報表框放在封閉的 shadow root 裡：別的網頁不能用 top[i] 找到它（第 8 輪驗收）
   private version = 0;
   private scrollY = 0;
@@ -337,6 +339,7 @@ export class WebFileView extends FileView {
     if (!this.frameEl || e.source !== this.frameEl.contentWindow) return;
     const d = e.data;
     if (!d || typeof d !== "object" || typeof d.lwv !== "string") return;
+    if (d.lwv === "ready") { this.clearStartupWait(); return; }
     const now = Date.now();
     if (d.lwv === "hb" || d.lwv === "left" || d.lwv === "focused") this.lastHb = now; // 外框還會回訊息＝報表沒卡住
     if (d.lwv === "hb") return;
@@ -832,7 +835,7 @@ export class WebFileView extends FileView {
           void this.preview(file, ++this.renderSeq, !scripts);
         });
       }
-      const frame = this.contentEl.ownerDocument.createElement("iframe");
+      const frame = this.contentEl.ownerDocument.adoptNode(createEl("iframe"));
       frame.className = "lwv-frame";
       frame.setAttribute("title", file.name);
       frame.setAttribute("sandbox", scripts ? "allow-scripts" : "");
@@ -858,7 +861,15 @@ export class WebFileView extends FileView {
     return !!el && (el === this.frameEl || el === this.hostEl);
   }
 
+  private clearStartupWait(): void {
+    if (this.startupTimer !== null) window.clearTimeout(this.startupTimer);
+    this.startupTimer = null;
+    this.waitingHint?.remove();
+    this.waitingHint = null;
+  }
+
   private removeFrame(): void {
+    this.clearStartupWait();
     this.cancelEntry();
     this.gate = new FocusGate();
     this.interrupted = null;
@@ -892,7 +903,7 @@ export class WebFileView extends FileView {
     if (!url) return this.preview(file, seq);
     this.removeFrame();
     this.contentEl.empty();
-    const frame = this.contentEl.ownerDocument.createElement("iframe");
+    const frame = this.contentEl.ownerDocument.adoptNode(createEl("iframe"));
     frame.className = "lwv-frame";
     // 隔離框：一定要在設定 src 之前設 sandbox
     frame.setAttribute("sandbox", SANDBOX_FLAGS);
@@ -912,9 +923,8 @@ export class WebFileView extends FileView {
     });
     const host = this.contentEl.createDiv({ cls: "lwv-frame-host" });
     const shadow = host.attachShadow({ mode: "closed" });
-    const st = host.ownerDocument.createElement("style");
-    st.textContent = "iframe{display:block;width:100%;height:100%;border:none;background:#fff}";
-    shadow.append(st, frame);
+    frame.setAttribute("part", "preview");
+    shadow.append(frame);
     this.hostEl = host;
     this.updateInert();
     rememberWrapper(frame.contentWindow);
@@ -922,6 +932,20 @@ export class WebFileView extends FileView {
     this.renderedAt = Date.now();
     markOpen(this, file.path);
     this.listenOn(frame.ownerDocument.defaultView);
+    // 只等本機外框啟動。內頁可能含大型圖表或影片，不能用整頁的 load 時間判斷失敗。
+    this.startupTimer = window.setTimeout(() => {
+      if (this.frameEl !== frame || seq !== this.renderSeq || this.file !== file || this.missing || this.heldNow) return;
+      this.startupTimer = null;
+      if (file.stat.size > PAGE_LIMIT) {
+        this.waitingHint = this.contentEl.createDiv({ cls: "lwv-hint", text: ui.previewWaiting });
+        this.contentEl.prepend(this.waitingHint);
+        return;
+      }
+      this.removeFrame();
+      void this.dropToken();
+      notify(ui.previewTimeout);
+      void this.preview(file, seq);
+    }, 5000);
   }
 
   /** 作用中才可互動；不是作用中時點一下分頁即可恢復（Obsidian 會把它設為作用中）。 */
