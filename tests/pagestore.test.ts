@@ -1,10 +1,12 @@
+import { createRequire } from "node:module";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { initPageStore, savePageData, pageData, flushPageStore, pageDataScript, toObject } from "../src/pagestore";
 
-vi.stubGlobal("window", globalThis);
+vi.stubGlobal("window", { require: createRequire(import.meta.url), setTimeout, clearTimeout });
+
 
 let dir = "";
 beforeEach(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), "lwv-ps-")); initPageStore("/庫A", dir); });

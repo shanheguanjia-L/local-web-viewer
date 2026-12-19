@@ -1,3 +1,4 @@
+import { desktopModule } from "./desktop";
 import { ui } from "./i18n";
 // 本機小伺服器（只在桌面版用）：讓分頁裡的 HTML 能載入同資料夾的 css／圖片／js。
 // 安全設計：
@@ -61,7 +62,7 @@ export class LocalFileServer {
 
   async start(): Promise<void> {
     if (this.server) return;
-    const http = require("http") as typeof import("http");
+    const http = desktopModule("http");
     const server = http.createServer((req, res) => {
       const run = () => { if (!res.destroyed) this.handle(req, res).catch(() => { if (!res.destroyed) this.fail(res, 500); }); };
       // 通行碼不對的請求不算額度（直接回 403，不排隊）
@@ -101,7 +102,7 @@ export class LocalFileServer {
 
   /** 為某個資料夾發一組通行碼（36 位十六進位，當作子網域）。 */
   register(scopeDir: string): string {
-    const crypto = require("crypto") as typeof import("crypto");
+    const crypto = desktopModule("crypto");
     const token = crypto.randomBytes(18).toString("hex");
     this.scopes.set(token, scopeDir);
     return token;
@@ -148,8 +149,8 @@ export class LocalFileServer {
 
     const rel = resolveServedPath(scope, rawPath);
     if (rel === null) return this.fail(res, 404);
-    const fs = require("fs") as typeof import("fs");
-    const path = require("path") as typeof import("path");
+    const fs = desktopModule("fs");
+    const path = desktopModule("path");
     const abort = new AbortController();
     res.once("close", () => abort.abort());
     const { signal } = abort;

@@ -1,3 +1,4 @@
+import { desktopModule } from "./desktop";
 import { ui } from "./i18n";
 // 本機供檔的規則（純邏輯，可單元測試）。
 
@@ -322,7 +323,7 @@ export async function scanCharset(b: Buffer, signal: AbortSignal): Promise<strin
   const decoder = new TextDecoder("utf-8");
   const step = 128 * 1024;
   let bad = 0, good = 0;
-  const timers = require("timers") as typeof import("timers");
+  const timers = desktopModule("timers");
   for (let i = 0; i < b.length; i += step) {
     signal.throwIfAborted();
     const text = decoder.decode(b.subarray(i, i + step), { stream: i + step < b.length });

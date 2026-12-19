@@ -1,3 +1,4 @@
+import { desktopModule } from "./desktop";
 /**
  * 報表頁的「本機儲存」（localStorage）：隔離框裡瀏覽器原本的不能用，
  * 改由外掛替每個網頁檔記一份，存在庫外面（~/.local-web-viewer/），不會跟著庫被 git 同步。
@@ -17,10 +18,10 @@ let pages: Record<string, Entry> = {};
 let timer: number | null = null;
 
 export function initPageStore(vaultId: string, dir?: string): void {
-  const fs = require("fs") as typeof import("fs");
-  const path = require("path") as typeof import("path");
-  const os = require("os") as typeof import("os");
-  const crypto = require("crypto") as typeof import("crypto");
+  const fs = desktopModule("fs");
+  const path = desktopModule("path");
+  const os = desktopModule("os");
+  const crypto = desktopModule("crypto");
   const h = crypto.createHash("sha1").update(vaultId).digest("hex").slice(0, 16);
   const base = dir ?? path.join(os.homedir(), ".local-web-viewer");
   file = path.join(base, `storage-${h}.json`);
@@ -73,8 +74,8 @@ export function savePageData(p: string, data: string): boolean {
 export function flushPageStore(): void {
   if (timer) { window.clearTimeout(timer); timer = null; }
   if (!file) return;
-  const fs = require("fs") as typeof import("fs");
-  const path = require("path") as typeof import("path");
+  const fs = desktopModule("fs");
+  const path = desktopModule("path");
   try {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file + ".tmp", JSON.stringify(pages));

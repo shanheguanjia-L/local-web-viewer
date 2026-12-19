@@ -6,11 +6,25 @@
 }
 .lwv-frame {
   flex: 1 1 auto;
+  min-height: 0;
   width: 100%;
   height: 100%;
   border: none;
   /* 頁面自己的背景色；沒寫的 HTML 預設白底，跟瀏覽器看到的一樣 */
   background: #fff;
+}
+.lwv-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  justify-content: space-between;
+  padding: var(--size-4-2) var(--size-4-3);
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+  background: var(--background-secondary);
+}
+.lwv-hint button {
+  flex-shrink: 0;
 }
 .lwv-message {
   margin: 2em auto;

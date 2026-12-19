@@ -37,6 +37,8 @@ interface Modules {
     clipboard: DesktopClipboard;
     remote?: DesktopRemote;
   };
+  http: typeof import("http");
+  timers: typeof import("timers");
   fs: typeof import("fs");
   os: typeof import("os");
   path: typeof import("path");

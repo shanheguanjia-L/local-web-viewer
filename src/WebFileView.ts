@@ -1,9 +1,10 @@
 import { desktopModule } from "./desktop";
 import { ui } from "./i18n";
+import { PAGE_LIMIT, portablePage } from "./portable";
 import { FocusGate, loadGrace, shouldPull } from "./focus";
-import { FileView, TFile, TAbstractFile, WorkspaceLeaf, Modal, App, Notice, FileSystemAdapter } from "obsidian";
+import { FileView, TFile, TAbstractFile, WorkspaceLeaf, Modal, App, Notice, FileSystemAdapter, Platform } from "obsidian";
 import {
-  SANDBOX_FLAGS, WEB_EXTENSIONS, shouldReload, createDebouncer, withCacheBuster, externalUrlOrNull,
+  SANDBOX_FLAGS, WEB_EXTENSIONS, shouldReload, createDebouncer, externalUrlOrNull,
   obsidianOpenTarget, servedUrlToVaultPath, safeDownloadName,
 } from "./sandbox";
 import { buildViewUrl, scopeOf, originFor, WRAP_PREFIX } from "./serve-rules";
@@ -197,6 +198,7 @@ export class WebFileView extends FileView {
     leaf: WorkspaceLeaf,
     private getServer: () => Promise<LocalFileServer | null>,
     private getSettings: () => LwvSettings,
+    private desktop: boolean,
   ) {
     super(leaf);
   }
@@ -212,14 +214,16 @@ export class WebFileView extends FileView {
   async onOpen(): Promise<void> {
     liveViews.add(this);
     this.contentEl.addClass("lwv-container");
-    this.addAction("external-link", ui.openBrowser, () => {
+    if (this.desktop) this.addAction("external-link", ui.openBrowser, () => {
       if (this.file && !this.missing) openInDefaultApp(this.app, this.file);
     });
     this.addAction("refresh-cw", ui.refresh, () => this.userReload());
     // 分頁被拖到獨立視窗（或拖回來）時，頁面訊息會改送到新視窗，監聽要跟過去
     const el = this.contentEl as HTMLElement & { onWindowMigrated?: (cb: (win: Window) => void) => () => void };
-    if (typeof el.onWindowMigrated === "function") this.register(el.onWindowMigrated((win) => this.listenOn(win)));
-    this.listenOn(this.contentEl.ownerDocument.defaultView);
+    if (this.desktop) {
+      if (typeof el.onWindowMigrated === "function") this.register(el.onWindowMigrated((win) => this.listenOn(win)));
+      this.listenOn(this.contentEl.ownerDocument.defaultView);
+    }
 
     this.registerEvent(this.app.vault.on("modify", (f: TAbstractFile) => {
       if (!this.missing && shouldReload("modify", this.file?.path ?? null, f.path)) {
@@ -264,6 +268,7 @@ export class WebFileView extends FileView {
   }
 
   async onClose(): Promise<void> {
+    this.renderSeq++;
     liveViews.delete(this);
     this.reloadDebounce.cancel();
     this.listenOn(null);
@@ -468,7 +473,7 @@ export class WebFileView extends FileView {
     try {
       await fs.promises.writeFile(r.filePath, Buffer.from(data));
       // Mac：標成「從網路下載」，打開時系統會多一層警告（跟用瀏覽器下載一樣）
-      if (process.platform === "darwin") {
+      if (Platform.isMacOS) {
         const flag = `0083;${Math.floor(Date.now() / 1000).toString(16)};Obsidian;`;
         desktopModule("child_process").execFile("xattr", ["-w", "com.apple.quarantine", flag, r.filePath], () => {});
       }
@@ -784,7 +789,7 @@ export class WebFileView extends FileView {
     this.origin = null;
   }
 
-  private async urlFor(file: TFile): Promise<string> {
+  private async urlFor(file: TFile): Promise<string | null> {
     this.version += 1;
     const server = await this.getServer();
     if (server) {
@@ -793,8 +798,50 @@ export class WebFileView extends FileView {
       this.origin = originFor(server.port, this.token);
       return buildViewUrl(server.port, this.token, file.path, this.version, this.scrollY);
     }
-    // 退路（手機版或伺服器開不起來）：直接用 Obsidian 資源網址，同資料夾的 css／圖片會載不到
-    return withCacheBuster(this.app.vault.getResourcePath(file), this.version);
+    return null;
+  }
+
+  /** 行動裝置或桌面伺服器不可用時，只透過 Vault 讀取，不建立桌面訊息橋。 */
+  private async preview(file: TFile, seq: number, scripts = false): Promise<void> {
+    const vault = this.app.vault;
+    const path = file.path;
+    const current = () => this.renderSeq === seq && this.file === file && file.path === path && !this.missing;
+    if (file.stat.size > PAGE_LIMIT) { this.showMessage(ui.portableLarge); return; }
+    try {
+      const source = await vault.read(file);
+      if (!current()) return;
+      if (source.length > PAGE_LIMIT) { this.showMessage(ui.portableLarge); return; }
+      const page = await portablePage(path, source, async (name, remaining) => {
+        if (!current()) return null;
+        const resource = vault.getAbstractFileByPath(name);
+        if (!(resource instanceof TFile) || resource.path !== name || resource.stat.size > remaining) return null;
+        return vault.readBinary(resource);
+      }, scripts);
+      if (!current()) return;
+      this.removeFrame();
+      this.contentEl.empty();
+      if (page.missed) this.contentEl.createDiv({ cls: "lwv-hint", text: ui.portableMissing });
+      if (page.hasScripts || scripts) {
+        const bar = this.contentEl.createDiv({ cls: "lwv-hint" });
+        bar.createSpan({ text: scripts ? ui.scriptsOn : ui.scriptsOff });
+        const button = bar.createEl("button", { text: scripts ? ui.stop : ui.run });
+        button.addEventListener("click", () => {
+          if (!current()) return;
+          button.disabled = true;
+          if (scripts) this.contentEl.empty();
+          void this.preview(file, ++this.renderSeq, !scripts);
+        });
+      }
+      const frame = this.contentEl.ownerDocument.createElement("iframe");
+      frame.className = "lwv-frame";
+      frame.setAttribute("title", file.name);
+      frame.setAttribute("sandbox", scripts ? "allow-scripts" : "");
+      frame.setAttribute("referrerpolicy", "no-referrer");
+      frame.srcdoc = page.source;
+      this.contentEl.appendChild(frame);
+    } catch (e) {
+      if (current()) this.showMessage(e instanceof Error && e.message === ui.portableLarge ? ui.portableLarge : ui.unreadable);
+    }
   }
 
   private renderedAt = 0;
@@ -826,6 +873,7 @@ export class WebFileView extends FileView {
   /** 每次都換一個新的 iframe：舊頁面的「離開前確認」等程式擋不住重新整理；舊的那頁（含卡死的）會被回收。 */
   private async render(file: TFile): Promise<void> {
     const seq = ++this.renderSeq;
+    if (!this.desktop) return this.preview(file, seq);
     const why = heldReason(file.path);
     if (why) {
       this.heldNow = true;
@@ -841,6 +889,7 @@ export class WebFileView extends FileView {
     }
     const url = await this.urlFor(file);
     if (seq !== this.renderSeq || this.file?.path !== file.path || this.missing) return; // 期間換了檔，放棄這次
+    if (!url) return this.preview(file, seq);
     this.removeFrame();
     this.contentEl.empty();
     const frame = this.contentEl.ownerDocument.createElement("iframe");

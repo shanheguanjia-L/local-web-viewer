@@ -1,5 +1,5 @@
 import { ui, setLanguage } from "./i18n";
-import { Plugin, TFile, Platform, FileSystemAdapter, Notice, getLanguage } from "obsidian";
+import { Plugin, TFile, Platform, FileSystemAdapter, Notice, getLanguage, moment } from "obsidian";
 import { WebFileView, VIEW_TYPE_WEB_FILE, openInDefaultApp, handleForeignOpen, guardWindowMessages, allWebViews, setOwnCopyHook, setFrameLoadHook, notify } from "./WebFileView";
 import { NativeGuard } from "./nativeguard";
 import { OpenGuard } from "./openguard";
@@ -16,7 +16,20 @@ export default class LocalWebViewerPlugin extends Plugin {
   nativeGuard: NativeGuard | null = null;
 
   async onload(): Promise<void> {
-    setLanguage(getLanguage());
+    setLanguage(typeof getLanguage === "function" ? getLanguage() : window.document.documentElement.lang || moment.locale());
+    const desktop = Platform.isDesktopApp && !Platform.isMobile && typeof FileSystemAdapter === "function"
+      && this.app.vault.adapter instanceof FileSystemAdapter && typeof window.require === "function";
+    if (desktop) await this.initDesktop();
+    this.registerView(VIEW_TYPE_WEB_FILE, (leaf) => new WebFileView(leaf, () => desktop ? this.getServer() : Promise.resolve(null), () => this.settings, desktop));
+    try {
+      this.registerExtensions([...WEB_EXTENSIONS], VIEW_TYPE_WEB_FILE);
+    } catch (e) {
+      console.error("[網頁檔檢視] 無法接手 .html／.htm／.xhtml", e);
+      new Notice(ui.inUse, 10000);
+    }
+  }
+
+  private async initDesktop(): Promise<void> {
     const saved: unknown = await this.loadData();
     if (saved && typeof saved === "object") {
       for (const key of ["confirmExternal", "allowExternalResources"] as const) {
@@ -80,14 +93,6 @@ export default class LocalWebViewerPlugin extends Plugin {
       this.register(() => { flushPageStore(); markCleanExit(); });
     }
 
-    this.registerView(VIEW_TYPE_WEB_FILE, (leaf) => new WebFileView(leaf, () => this.getServer(), () => this.settings));
-    try {
-      this.registerExtensions([...WEB_EXTENSIONS], VIEW_TYPE_WEB_FILE);
-    } catch (e) {
-      console.error("[網頁檔檢視] 無法接手 .html／.htm／.xhtml", e);
-      new Notice(ui.inUse, 10000);
-    }
-
     this.addCommand({
       id: "open-in-browser",
       name: ui.openCurrent,
@@ -118,7 +123,7 @@ export default class LocalWebViewerPlugin extends Plugin {
         this.server = server;
         return server;
       } catch (e) {
-        console.error("[網頁檔檢視] 本機伺服器啟動失敗，改用退路（同資料夾的 css／圖片會載不到）", e);
+        console.error("[網頁檔檢視] 本機伺服器啟動失敗，改用輕量預覽", e);
         new Notice(ui.serverFailed, 10000);
         return null;
       }

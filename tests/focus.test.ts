@@ -13,7 +13,7 @@ function fixture(leaf = false) {
   const doc = { activeElement: {} as unknown, hasFocus: () => true, querySelector: () => null };
   const frame = { ownerDocument: doc, contentWindow: inner, focus: vi.fn() };
   doc.activeElement = frame;
-  const v: any = new WebFileView({} as any, async () => null, () => ({} as any));
+  const v: any = new WebFileView({} as any, async () => null, () => ({} as any), true);
   Object.assign(v, { app: { workspace: { getActiveViewOfType: () => v } }, frameEl: frame,
     contentEl: { contains: () => false }, lastFocus: input, stopAndHold: vi.fn(), renderedAt: Date.now() - 4000 });
   const interrupt = () => { v.onFocusOut?.({ target: input }); v.onWinBlur(); };

@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import { setLanguage } from "../src/i18n";
 import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from "node:fs";
@@ -7,7 +8,8 @@ import { request } from "node:http";
 import { connect } from "node:net";
 import { LocalFileServer } from "../src/server";
 
-vi.stubGlobal("window", globalThis);
+vi.stubGlobal("window", { require: createRequire(import.meta.url), setTimeout, clearTimeout });
+
 
 let dir = "", srv: LocalFileServer, tok = "", rootTok = "", allowExt = false;
 

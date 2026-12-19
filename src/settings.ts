@@ -1,5 +1,5 @@
 import { ui } from "./i18n";
-import { App, PluginSettingTab, type SettingDefinitionItem, Plugin } from "obsidian";
+import { App, PluginSettingTab, type SettingDefinitionItem, Plugin, Setting } from "obsidian";
 
 export interface LwvSettings {
   /** 外部連結先跳確認框（顯示完整網址），按「開啟」才交給瀏覽器。 */
@@ -16,6 +16,17 @@ export const DEFAULT_SETTINGS: LwvSettings = {
 export class LwvSettingTab extends PluginSettingTab {
   constructor(app: App, plugin: Plugin, private settings: LwvSettings, private save: () => Promise<void>) {
     super(app, plugin);
+  }
+
+  // 1.13 起若有設定定義，Obsidian 會自行繪製並建立搜尋索引。
+  display(): void {
+    this.containerEl.empty();
+    const toggle = (key: keyof LwvSettings, name: string, hint: string) => {
+      new Setting(this.containerEl).setName(name).setDesc(hint)
+        .addToggle(t => t.setValue(this.settings[key]).onChange(value => this.setControlValue(key, value)));
+    };
+    toggle("confirmExternal", ui.confirm, ui.confirmHint);
+    toggle("allowExternalResources", ui.network, ui.networkHint);
   }
 
   getSettingDefinitions(): SettingDefinitionItem<keyof LwvSettings>[] {

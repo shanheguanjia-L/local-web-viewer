@@ -67,7 +67,8 @@ it("發佈資訊、版本對照、鎖定檔與 MIT 授權一致", () => {
   const m = json("manifest.json");
   expect(m.id).toBe("local-web-viewer");
   expect(m.name).toBe("Local Web Viewer");
-  expect(m.isDesktopOnly).toBe(true);
+  expect(m.isDesktopOnly).toBe(false);
+  expect(m.minAppVersion).toBe("1.5.12");
   expect(m.version).toMatch(/^\d+\.\d+\.\d+$/);
   expect(m.description.length).toBeLessThanOrEqual(250);
   expect(m.description).toMatch(/\.$/);

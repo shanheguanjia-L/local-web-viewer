@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { execFile } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -8,6 +9,7 @@ import { promisify } from "node:util";
 import { LocalFileServer } from "../src/server";
 import { htmlCharsetFor, scanCharset, snippetParts } from "../src/serve-rules";
 
+vi.stubGlobal("window", { require: createRequire(import.meta.url), setTimeout, clearTimeout });
 const dir = mkdtempSync(join(tmpdir(), "lwv-large-"));
 const server = new LocalFileServer(dir);
 const signal = new AbortController().signal;
