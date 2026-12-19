@@ -1,0 +1,10 @@
+node_modules/
+main.js
+test-vault/.obsidian/plugins/
+test-vault/.obsidian/workspace*.json
+.DS_Store
+dist/
+.obsidian/
+.env
+.env.*
+*.log

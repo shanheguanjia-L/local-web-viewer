@@ -1,0 +1,40 @@
+.lwv-container {
+  padding: 0 !important;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.lwv-frame {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  border: none;
+  /* 頁面自己的背景色；沒寫的 HTML 預設白底，跟瀏覽器看到的一樣 */
+  background: #fff;
+}
+.lwv-message {
+  margin: 2em auto;
+  max-width: 32em;
+  padding: 1em 1.25em;
+  border-radius: 8px;
+  border: 1px solid var(--background-modifier-border);
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+.lwv-frame-host {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lwv-url {
+  display: block;
+  word-break: break-all;
+  user-select: text;
+}
+
+.lwv-url-notice {
+  margin: 6px 0;
+}

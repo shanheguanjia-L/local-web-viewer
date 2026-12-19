@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>山徑手記 · Trail notes</title>
+  <link rel="stylesheet" href="trail.css">
+</head>
+<body>
+  <main>
+    <header><span>TRAIL NOTES　 /　 01</span><span>示範資料　·　SAMPLE</span></header>
+    <h1>霧林步道</h1>
+    <p class="sub">Mistwood loop</p>
+    <div class="stats">
+      <div>路程 · Distance<strong>8.4 <small>km</small></strong></div>
+      <div>最高點 · Peak<strong>962 <small>m</small></strong></div>
+      <div>時間 · Duration<strong>3 <small>h</small> 15 <small>min</small></strong></div>
+    </div>
+    <section>
+      <div class="legend"><h2>海拔變化 · Elevation</h2>
+        <button type="button" id="unit" aria-label="切換高度單位 / Switch elevation unit">m → ft</button>
+      </div>
+      <svg viewBox="0 0 720 198" role="img" aria-label="山徑從 320 公尺上升至 962 公尺後折返">
+        <defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#659486" stop-opacity=".62"/><stop offset="1" stop-color="#659486" stop-opacity=".04"/></linearGradient></defs>
+        <path d="M0 60H720 M0 116H720 M0 172H720" stroke="#cfdbd4" stroke-dasharray="4 5"/>
+        <path id="ridge" d="M0 164L33 156 60 139 87 142 126 118 153 121 181 110 204 82 222 93 271 66 294 73 336 43 365 50 398 26 431 56 453 61 475 80 511 93 540 88 593 132 618 123 653 148 684 148 720 164" fill="none" stroke="#225f54" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M0 164L33 156 60 139 87 142 126 118 153 121 181 110 204 82 222 93 271 66 294 73 336 43 365 50 398 26 431 56 453 61 475 80 511 93 540 88 593 132 618 123 653 148 684 148 720 164V172H0Z" fill="url(#fill)"/>
+        <path d="M398 26V172" stroke="#c76435" stroke-dasharray="4 4"/>
+        <circle cx="398" cy="26" r="6" fill="#c76435"/>
+        <g fill="#435c54" font-family="system-ui" font-size="14">
+          <text id="peak" x="412" y="26" fill="#99441d" font-weight="600">962 m</text>
+          <text y="193">0 km</text><text x="360" y="193" text-anchor="middle">4.2 km</text><text x="720" y="193" text-anchor="end">8.4 km</text>
+        </g>
+      </svg>
+    </section>
+    <footer>按右上角的單位按鈕，切換圖上的高度。<br>Use the unit button to switch the elevation label.</footer>
+  </main>
+  <script>
+    const button = document.getElementById("unit");
+    let feet = false;
+    button.addEventListener("click", () => {
+      feet = !feet;
+      document.getElementById("peak").textContent = feet ? "3,156 ft" : "962 m";
+      button.textContent = feet ? "ft → m" : "m → ft";
+    });
+  </script>
+</body>
+</html>
