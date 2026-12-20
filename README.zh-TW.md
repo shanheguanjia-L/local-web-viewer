@@ -1,18 +1,34 @@
 # Local Web Viewer · 網頁檔檢視
 
-在 Obsidian 分頁裡看 HTML 報表、互動教材或儲存的網頁，旁邊就能開筆記。用編輯器修改網頁並存檔，分頁會自動更新。
+把自己做的 HTML 小工具放在 Obsidian 筆記旁邊。你可以一邊寫筆記、一邊用番茄鐘，或在編輯器修改網頁。存檔後，預覽會自動更新。
 
-[English](./README.md) · **Obsidian 1.5.12 以上 · 電腦、手機和平板** · [MIT 授權](./LICENSE)
+[安裝外掛](https://community.obsidian.md/plugins/local-web-viewer) · [試玩番茄鐘](https://shanheguanjia-l.github.io/local-web-viewer/) · [English](./README.md) · [MIT 授權](./LICENSE)
 
-![在 Obsidian 分頁查看霧林步道範例，圖上的高度可以切換公尺和英尺](./assets/preview.png)
+**Obsidian 1.5.12 以上 · 電腦、手機和平板**
 
-**只開啟可信的網頁檔。** 頁面能執行 JavaScript。建議每份網頁和配套資源各放在獨立資料夾，避開敏感檔案。預覽會限制部分瀏覽器功能，無法保證完全離線。
+## 做一個自己的番茄鐘
 
-## 安裝與試用
+1. 在[試玩頁](https://shanheguanjia-l.github.io/local-web-viewer/)選擇時間和配色，按「下載我的番茄鐘」。試玩與下載都不需要安裝外掛。
+2. 在 Obsidian 的「設定 → 第三方外掛程式 → 瀏覽」搜尋 **Local Web Viewer**，安裝並啟用。
+3. 把下載的 HTML 檔放進筆記庫的獨立資料夾，在檔案總管點開它。手機和平板上，請先確認檔案可信，再按「執行一次」。
+4. 把網頁分頁拖到筆記旁，按「開始專注」。想自己改程式，可以用文字編輯器修改 HTML 並存檔。
+
+**只開啟可信的網頁檔。** 頁面能執行 JavaScript。請將網頁及其資源放在獨立資料夾，避開敏感檔案。預覽會限制部分瀏覽器功能，無法保證完全離線。
+
+![在 Obsidian 裡換番茄鐘的配色，預覽隨著存檔更新](./assets/focus-timer.gif)
+
+動圖上方的 Markdown 程式碼由另外的同步腳本存成 HTML，下方的網頁由 Local Web Viewer 預覽。直接使用下載的 HTML 就能操作番茄鐘，無須同步腳本。
+
+## 其他用途
+
+也能預覽互動教材、HTML 報表或儲存的網頁。試試看把 [Trail.html](./examples/Trail.html) 和 [trail.css](./examples/trail.css) 放進同一個空資料夾，開啟網頁並切換高度單位。修改標題或樣式後存檔，觀察預覽更新。這份範例使用虛構資料，不需載入線上資源。
+
+![霧林步道的高度圖，可切換公尺和英尺](./assets/preview.png)
+
+## 手動安裝備用方式
 
 1. 從同一個 [GitHub 發佈版本](https://github.com/shanheguanjia-L/local-web-viewer/releases) 下載 `main.js`、`manifest.json`、`styles.css`，把三個檔案直接放在 `<筆記庫>/.obsidian/plugins/local-web-viewer/`。若有自訂設定資料夾，請用它取代 `.obsidian`。
 2. 在「設定 → 第三方外掛程式」允許使用第三方外掛，重新整理已安裝清單，啟用 **Local Web Viewer**。若無法接管 HTML 副檔名，請先停用處理同類檔案的其他外掛，再重新啟用。
-3. 在庫裡建一個空資料夾，放入 [Trail.html](./examples/Trail.html) 和 [trail.css](./examples/trail.css)。從檔案總管開啟 `Trail.html`。手機和平板請先確認來源，再按「執行一次」。按 **m → ft** 切換圖上的高度單位。用外部編輯器修改標題並存檔，就能看見分頁更新。範例使用虛構資料，無須載入線上資源。
 
 ## 各裝置的使用方式
 

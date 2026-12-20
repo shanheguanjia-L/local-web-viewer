@@ -1,18 +1,34 @@
 # Local Web Viewer
 
-Preview an HTML report, interactive lesson or saved web page in an Obsidian tab. Save a change in your editor and the preview refreshes in place. You can keep a note open beside it.
+Run a local HTML tool beside your notes in Obsidian. Start a focus timer while you write, or edit the HTML in your code editor and save to see the preview refresh in place.
 
-[繁體中文說明](./README.zh-TW.md) · **Obsidian 1.5.12+ · Desktop and mobile** · [MIT](./LICENSE)
+[Install in Obsidian](https://community.obsidian.md/plugins/local-web-viewer) · [Try the focus timer (繁體中文)](https://shanheguanjia-l.github.io/local-web-viewer/) · [繁體中文說明](./README.zh-TW.md) · [MIT](./LICENSE)
 
-![An Obsidian tab showing the sample Mistwood loop elevation chart with a unit switch](./assets/preview.png)
+**Obsidian 1.5.12+ · Desktop and mobile**
+
+## Make your own focus timer
+
+1. Pick a duration and a color in the [interactive demo](https://shanheguanjia-l.github.io/local-web-viewer/). Choose **下載我的番茄鐘** to download a single HTML file. You can try it before installing the plugin.
+2. In Obsidian, go to **Settings → Community plugins → Browse**. Search for **Local Web Viewer**, then install and enable it.
+3. Put the HTML file in a dedicated folder in your vault. Open it from the file explorer. On mobile, tap **Run once** after checking that you trust the file.
+4. Drag the tab beside a note and choose **開始專注** to start the timer. To customize the code, edit the HTML in a text editor and save.
 
 **Open only files you trust.** Pages can run JavaScript. Keep each page and its assets together in a dedicated folder, away from sensitive files. The preview limits some browser features but cannot guarantee isolation from the network.
 
-## Install and try it
+![Changing the timer color and seeing the updated preview in Obsidian](./assets/focus-timer.gif)
+
+The recording uses a separate script to turn a Markdown code block into an HTML file. Local Web Viewer previews that file. The downloaded timer works without the script.
+
+## More examples
+
+You can also preview interactive lessons, HTML reports and saved pages. Copy [Trail.html](./examples/Trail.html) and [trail.css](./examples/trail.css) into a new folder in your vault. Open the page, switch between meters and feet, then edit the title or CSS and save. This example uses fictional data and needs no online assets.
+
+![An Obsidian tab showing the sample Mistwood loop elevation chart with a unit switch](./assets/preview.png)
+
+## Manual installation
 
 1. Download `main.js`, `manifest.json` and `styles.css` from the same [GitHub release](https://github.com/shanheguanjia-L/local-web-viewer/releases). Place them directly in `<vault>/.obsidian/plugins/local-web-viewer/`. If your vault uses a custom configuration folder, substitute it for `.obsidian`.
 2. In **Settings → Community plugins**, enable community plugins if needed, refresh the installed list and enable **Local Web Viewer**. Disable other plugins that claim the same file extensions if registration fails.
-3. Copy [Trail.html](./examples/Trail.html) and [trail.css](./examples/trail.css) into a new folder in your vault. Open `Trail.html` from the file explorer. On mobile, tap **Run once** for this trusted example. Use the **m → ft** button to change the chart label, then edit the heading in an external editor and save. The example uses fictional data and needs no online assets.
 
 ## Device support
 
